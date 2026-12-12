@@ -11,13 +11,13 @@ def image_size(path):
         return image.size
 
 REFERENCES = [utils.choose_file("Image to edit", Path(__file__).resolve().parent, EXTENSIONS)]
-EDGE = int(input("Longest edge pixels (keep size): ").strip() or 0)
-WIDTH, HEIGHT = utils.fit_size(*image_size(REFERENCES[0]), EDGE)
+WIDTH, HEIGHT = image_size(REFERENCES[0])
 
 def run_generation(prompt):
-    return ideogram.run_generation(prompt, "ideogram_edit", WIDTH, HEIGHT, REFERENCES)
+    return ideogram.run_generation(prompt, "ideogram", WIDTH, HEIGHT, REFERENCES)
 
 def main():
+    utils.check_size(WIDTH, HEIGHT)
     prompts = [ideogram.prepare_prompt(prompt, wrap=False) for prompt in batch.choose_prompts("Edit instruction")]
     ideogram.prepare_runtime()
     batch.run_all(prompts, run_generation)
