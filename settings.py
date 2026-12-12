@@ -1,0 +1,29 @@
+from pathlib import Path
+
+WORK_DIR = Path.home() / "image_generation"
+SRC_DIR = WORK_DIR / "stable-diffusion.cpp"
+BUILD_DIR = SRC_DIR / "build"
+MODELS_DIR = WORK_DIR / "models"
+IDEOGRAM_REPO = "leejet/Ideogram-4.6-dev-GGUF"
+IDEOGRAM_FILE = "ideogram_4.6-Q4_K_M.gguf"
+FLUX2_VAE_REPO = "Comfy-Org/flux2-dev"
+FLUX2_VAE_FILE = "split_files/vae/flux2-vae.safetensors"
+STEPS = 12
+OUT_DIR = Path(__file__).resolve().parent
+INPUT_FILE_NAME = "input.txt"
+LOG_FILE_NAME = OUT_DIR / "generated.log"
+STOP_FILE_NAME = "stop"
+ALIGN = 32
+SEED = -1
+DEFAULT_W = 1024
+DEFAULT_H = 1024
+MAX_PIXELS = 1280 * 1280
+VAE_TILING = True
+VAE_TILE_SIZE = "256x256"
+DIFFUSION_FA = True
+SD_CPP_URL = "https://github.com/leejet/stable-diffusion.cpp"
+HF_URL = "https://huggingface.co"
+ENCODER_REPO = "unsloth/Qwen3-VL-8B-Instruct-GGUF"
+ENCODER_SUFFIX = "Q4_K_M.gguf"
+HEADERS = {"User-Agent": "ideogram-text-to-image"}
+GEN_BASE_INSTRUCT = " [Use a zoomed-out perspective that includes a broader view, instead of centering the image on the requested elements with myopic closeness. Create a realistic placement with space between objects, instead of a staged look where they appear superimposed on top of another.]"
