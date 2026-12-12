@@ -4,6 +4,7 @@ import time
 import shutil
 import subprocess
 import urllib.request
+from itertools import groupby
 from pathlib import Path
 from settings import SD_CPP_URL, HF_URL, SRC_DIR, BUILD_DIR, MODELS_DIR, OUT_DIR, LOG_FILE_NAME, HEADERS, ALIGN, MAX_PIXELS
 
@@ -44,6 +45,29 @@ def download(repo, name):
 def check_size(width, height):
     if width % ALIGN or height % ALIGN or width * height > MAX_PIXELS:
         sys.exit(f"Size {width}x{height} needs multiples of {ALIGN} and at most {MAX_PIXELS} pixels")
+
+def fit_size(width, height, edge):
+    scale = min(edge / max(width, height) if edge else 1.0, (MAX_PIXELS / (width * height)) ** 0.5)
+    return max(ALIGN, int(width * scale) // ALIGN * ALIGN), max(ALIGN, int(height * scale) // ALIGN * ALIGN)
+
+def natural_key(path):
+    chunks = ((digit, "".join(chars)) for digit, chars in groupby(path.name, str.isdigit))
+    return [(0, int(text)) if digit else (1, text.casefold()) for digit, text in chunks]
+
+def list_files(folder, extensions):
+    files = [path for path in folder.iterdir() if path.is_file() and path.suffix.lower() in extensions]
+    return sorted(files, key=natural_key)
+
+def choose_file(label, folder, extensions):
+    files = list_files(folder, extensions)
+    if not files:
+        sys.exit(f"No matching files found in {folder}")
+    for number, path in enumerate(files, 1):
+        print(f"{number}. {path.name}")
+    choice = input(f"{label} (1): ").strip() or "1"
+    if not choice.isdigit() or not 1 <= int(choice) <= len(files):
+        sys.exit(f"Invalid choice: {choice}")
+    return files[int(choice) - 1]
 
 def make_output(stem, seed):
     return OUT_DIR / f"{stem}_{seed}.png"
