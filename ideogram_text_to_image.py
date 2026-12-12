@@ -1,41 +1,27 @@
-import os
-import sys
 import json
-import http.client
+import random
 import subprocess
 import batch
 import utils
-from settings import DEFAULT_W, DEFAULT_H, GEN_BASE_INSTRUCT, ENCODER_REPO, ENCODER_SUFFIX, SRC_DIR, BUILD_DIR, DIFFUSION_FA, VAE_TILING, VAE_TILE_SIZE, IDEOGRAM_REPO, IDEOGRAM_FILE, FLUX2_VAE_REPO, FLUX2_VAE_FILE, STEPS
+from settings import DEFAULT_W, DEFAULT_H, GEN_BASE_INSTRUCT, ENCODER_REPO, ENCODER_FILE, SRC_DIR, DIFFUSION_FA, VAE_TILING, VAE_TILE_SIZE, IDEOGRAM_REPO, IDEOGRAM_FILE, FLUX2_VAE_REPO, FLUX2_VAE_FILE, STEPS, SEED
 
 SIGMAS = ""
 UPDATE_SD_CPP = False
-w = input(f"Image width ({DEFAULT_W}): ").strip()
-WIDTH = int(w) if w else DEFAULT_W
-h = input(f"Image height ({DEFAULT_H}): ").strip()
-HEIGHT = int(h) if h else DEFAULT_H
-
-def git_head():
-    result = subprocess.run(["git", "-C", str(SRC_DIR), "rev-parse", "HEAD"], capture_output=True, text=True, check=True)
-    return result.stdout.strip()
+WIDTH = int(input(f"Image width ({DEFAULT_W}): ").strip() or DEFAULT_W)
+HEIGHT = int(input(f"Image height ({DEFAULT_H}): ").strip() or DEFAULT_H)
 
 def update_sd_cpp():
-    before = git_head()
     subprocess.run(["git", "-C", str(SRC_DIR), "fetch", "--depth", "1", "origin"], check=True)
     subprocess.run(["git", "-C", str(SRC_DIR), "reset", "--hard", "FETCH_HEAD"], check=True)
-    if git_head() == before:
-        return
     subprocess.run(["git", "-C", str(SRC_DIR), "submodule", "update", "--init", "--recursive"], check=True)
-    subprocess.run(["cmake", "--build", str(BUILD_DIR), "--config", "Release", "-j", str(os.cpu_count() or 2)], check=True)
+    utils.build_sd_cpp()
 
 def fetch_ideogram_models():
-    try:
-        utils.FILES["ideogram"] = utils.download(IDEOGRAM_REPO, IDEOGRAM_FILE)
-        utils.FILES["encoder"] = utils.download(ENCODER_REPO, utils.resolve_name(ENCODER_REPO, ENCODER_SUFFIX))
-        utils.FILES["flux2_vae"] = utils.download(FLUX2_VAE_REPO, FLUX2_VAE_FILE)
-    except (OSError, http.client.HTTPException) as error:
-        sys.exit(f"Download interrupted: {error}. Run the script again to retry the download")
+    utils.FILES["ideogram"] = utils.download(IDEOGRAM_REPO, IDEOGRAM_FILE)
+    utils.FILES["encoder"] = utils.download(ENCODER_REPO, ENCODER_FILE)
+    utils.FILES["flux2_vae"] = utils.download(FLUX2_VAE_REPO, FLUX2_VAE_FILE)
 
-def build_ideogram_command(extra, prompt):
+def build_ideogram_command(prompt, seed, output):
     command = [
         utils.FILES["sd_cli"],
         "--diffusion-model", utils.FILES["ideogram"],
@@ -44,6 +30,10 @@ def build_ideogram_command(extra, prompt):
         "--steps", str(STEPS),
         "--cfg-scale", "1.0",
         "--sampling-method", "euler",
+        "-W", str(WIDTH),
+        "-H", str(HEIGHT),
+        "--seed", str(seed),
+        "-o", str(output),
         "-v",
     ]
     if SIGMAS:
@@ -52,34 +42,23 @@ def build_ideogram_command(extra, prompt):
         command += ["--diffusion-fa"]
     if VAE_TILING:
         command += ["--vae-tiling", "--vae-tile-size", VAE_TILE_SIZE]
-    return command + extra + ["-p", prompt]
+    return command + ["-p", prompt]
 
 def prepare_prompt(prompt):
-    if prompt.lstrip().startswith("{"):
-        try:
-            json.loads(prompt)
-        except json.JSONDecodeError as error:
-            sys.exit(f"Invalid JSON prompt: {error}. The prompt starts with: {prompt[:80]}")
+    if prompt.startswith("{"):
+        json.loads(prompt)
         return prompt
-    description = f"{prompt} {GEN_BASE_INSTRUCT}".strip()
-    return json.dumps({"high_level_description": description}, ensure_ascii=False)
+    return json.dumps({"high_level_description": f"{prompt} {GEN_BASE_INSTRUCT}"}, ensure_ascii=False)
 
 def run_generation(prompt):
     print(f"Prompt: {prompt[:100]}")
     seed = SEED if SEED >= 0 else random.randrange(2 ** 31)
     output = utils.make_output("ideogram", seed)
-    extra = [
-        "-W", str(WIDTH),
-        "-H", str(HEIGHT),
-        "--seed", str(seed),
-        "-o", str(output),
-    ]
-    return utils.run_sd(build_ideogram_command(extra, prompt), output)
+    return utils.run_sd(build_ideogram_command(prompt, seed, output), output)
 
 def main():
     utils.check_size(WIDTH, HEIGHT)
-    prompts, _ = batch.choose_prompts("Prompt")
-    prompts = [prepare_prompt(prompt) for prompt in prompts]
+    prompts = [prepare_prompt(prompt) for prompt in batch.choose_prompts("Prompt")]
     utils.ensure_sd_cli()
     if UPDATE_SD_CPP:
         update_sd_cpp()
