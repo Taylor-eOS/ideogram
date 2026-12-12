@@ -4,7 +4,7 @@ import batch
 import ideogram
 import utils
 
-EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
+EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
 def image_size(path):
     with Image.open(path) as image:
@@ -14,7 +14,7 @@ REFERENCES = [utils.choose_file("Image to edit", Path(__file__).resolve().parent
 WIDTH, HEIGHT = image_size(REFERENCES[0])
 
 def run_generation(prompt):
-    return ideogram.run_generation(prompt, "ideogram", WIDTH, HEIGHT, REFERENCES)
+    return ideogram.run_generation(prompt, REFERENCES[0].stem, WIDTH, HEIGHT, REFERENCES)
 
 def main():
     utils.check_size(WIDTH, HEIGHT)
