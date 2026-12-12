@@ -16,6 +16,12 @@ def build_sd_cpp():
     subprocess.run(["cmake", "-S", str(SRC_DIR), "-B", str(BUILD_DIR), "-DCMAKE_BUILD_TYPE=Release"], check=True)
     subprocess.run(["cmake", "--build", str(BUILD_DIR), "--config", "Release", "-j", str(os.cpu_count() or 2)], check=True)
 
+def update_sd_cpp():
+    subprocess.run(["git", "-C", str(SRC_DIR), "fetch", "--depth", "1", "origin"], check=True)
+    subprocess.run(["git", "-C", str(SRC_DIR), "reset", "--hard", "FETCH_HEAD"], check=True)
+    subprocess.run(["git", "-C", str(SRC_DIR), "submodule", "update", "--init", "--recursive"], check=True)
+    build_sd_cpp()
+
 def ensure_sd_cli():
     sd_cli = find_sd_cli()
     if not sd_cli:

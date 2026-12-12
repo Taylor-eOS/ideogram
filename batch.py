@@ -20,7 +20,7 @@ def load_prompts():
     return prompts
 
 def choose_prompts(label):
-    answer = input(f"{label} (empty to use {INPUT_FILE_NAME}): ").strip()
+    answer = input(f"{label} (batch file): ").strip()
     return [answer] if answer else load_prompts()
 
 def run_all(items, job):
