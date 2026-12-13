@@ -86,5 +86,4 @@ def run_sd(command, output):
         print(f"sd-cli failed with exit code {result.returncode} (-9 means out of memory)")
         return False
     print(f"Saved {output} in {(time.time() - started) / 60:.1f} minutes")
-    log_result(command, output)
     return True

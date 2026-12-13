@@ -51,4 +51,8 @@ def run_generation(prompt, stem, width, height, references):
     print(f"Prompt: {prompt[:200]}")
     seed = SEED if SEED >= 0 else random.randrange(2 ** 31)
     output = utils.make_output(stem, seed)
-    return utils.run_sd(build_ideogram_command(prompt, seed, output, width, height, references), output)
+    command = build_ideogram_command(prompt, seed, output, width, height, references)
+    succeeded = utils.run_sd(command, output)
+    if succeeded and not references:
+        utils.log_result(command, output)
+    return succeeded
