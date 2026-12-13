@@ -28,4 +28,4 @@ UPDATE_SD_CPP = False
 SD_CPP_URL = "https://github.com/leejet/stable-diffusion.cpp"
 HF_URL = "https://huggingface.co"
 HEADERS = {"User-Agent": "ideogram-text-to-image"}
-GEN_BASE_INSTRUCT = "[Use a zoomed-out perspective that includes a broader view, instead of centering the image on the requested elements with myopic closeness. Create a realistic placement with space between objects, instead of a staged look where they appear superimposed on top of another.]"
+GEN_BASE_INSTRUCT = "[Zoom out the perspective to include a broader view, instead of centering the image on the requested elements with myopic closeness. Create a realistic placement with space between elements, instead of a staged look where they appear superimposed on top of another.]"

@@ -62,6 +62,8 @@ def choose_file(label, folder, extensions):
     files = list_files(folder, extensions)
     if not files:
         sys.exit(f"No matching files found in {folder}")
+    if len(files) == 1:
+        return files[0]
     for number, path in enumerate(files, 1):
         print(f"{number}. {path.name}")
     choice = input(f"{label} (1): ").strip() or "1"
