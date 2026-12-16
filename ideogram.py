@@ -14,12 +14,12 @@ def prepare_runtime():
         utils.update_sd_cpp()
     fetch_ideogram_models()
 
-def prepare_prompt(prompt, wrap):
+def prepare_prompt(prompt, wrap, instruction=GEN_BASE_INSTRUCT):
     if prompt.startswith("{"):
         json.loads(prompt)
         return prompt
     if wrap:
-        return json.dumps({"high_level_description": f"{prompt} {GEN_BASE_INSTRUCT}"}, ensure_ascii=False)
+        return json.dumps({"high_level_description": f"{prompt} {instruction}"}, ensure_ascii=False)
     return prompt
 
 def build_ideogram_command(prompt, seed, output, width, height, references):

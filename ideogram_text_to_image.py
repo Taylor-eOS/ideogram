@@ -1,10 +1,10 @@
 import batch
 import ideogram
 import utils
-from settings import DEFAULT_W, DEFAULT_H
+import last_values_helper
 
-WIDTH = int(input(f"Image width ({DEFAULT_W}): ").strip() or DEFAULT_W)
-HEIGHT = int(input(f"Image height ({DEFAULT_H}): ").strip() or DEFAULT_H)
+WIDTH = int(last_values_helper.ask_last("Image width", "width"))
+HEIGHT = int(last_values_helper.ask_last("Image height", "height"))
 
 def run_generation(prompt):
     return ideogram.run_generation(prompt, "ideogram", WIDTH, HEIGHT, [])

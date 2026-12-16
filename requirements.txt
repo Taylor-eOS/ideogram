@@ -1,1 +1,2 @@
 pillow
+git+https://github.com/Taylor-eOS/last_values_helper.git
